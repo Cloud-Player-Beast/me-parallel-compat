@@ -4,6 +4,7 @@ import appeng.api.parts.IPart;
 import appeng.api.parts.IPartHost;
 import appeng.helpers.patternprovider.PatternProviderLogicHost;
 import appeng.parts.AEBasePart;
+import com.compat.meparallel.compat.OptionalMods;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -23,7 +24,6 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.pedroksl.advanced_ae.common.logic.AdvPatternProviderLogicHost;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -173,8 +173,13 @@ public class MirrorBindingToolItem extends Item {
 
     @Nullable
     private static MasterBinding resolveMasterBinding(BlockEntity blockEntity, Direction clickedFace) {
-        if (blockEntity instanceof PatternProviderLogicHost || blockEntity instanceof AdvPatternProviderLogicHost) {
-            // AE2 原生（含 ExtendedAE、modern-energistics 各档）与 AdvancedAE 的样板供应器都可以当上游
+        if (blockEntity instanceof PatternProviderLogicHost) {
+            // AE2 原生（含 ExtendedAE、modern-energistics 各档）的样板供应器始终可以作为上游
+            return new MasterBinding(null);
+        }
+        // AdvancedAE 的样板供应器是可选上游：只有 advanced_ae 在场时才调用隔离辅助类，
+        // 缺席时不会加载任何链接 AdvancedAE 类型的类，AE2 原生上游功能不受影响。
+        if (OptionalMods.isLoaded(OptionalMods.ADVANCED_AE) && AdvancedAeCompat.isAdvancedHost(blockEntity)) {
             return new MasterBinding(null);
         }
 

@@ -86,8 +86,8 @@ public final class MirrorProviders {
      * 照抄到镜像件上。做法与 modern-energistics 的 {@code ProviderUpgrades} 相同：
      * 遍历所有物品，问 AE2「这张卡能装几个在 ae2:pattern_provider（或扩展/高级档）上」，能装就照抄。
      * 本方法只看 item id，不引用 AppliedFlux / ExtendedAE / AdvancedAE 的类：某个 id 不在场就自然跳过。
-     * 注意：镜像功能的上游适配仍直接链接 AdvancedAE 的 AdvPatternProviderLogicHost，
-     * 因此 advanced_ae 整体是必需前置（见 neoforge.mods.toml），不是这里的可选升级卡来源。
+     * AdvancedAE 的样板供应器上游适配隔离在 AdvancedAeCompat / AdvancedAeMirrorTarget 中，
+     * 仅当 advanced_ae 已加载时才启用；AE2 原生上游与升级卡照抄都不依赖它。
      */
     private static void mirrorUpgrades() {
         ResourceLocation ownId = ModernEnergistics.id(MIRROR_PROVIDER);

@@ -76,18 +76,21 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 // 编译期依赖：仅列编译真实需要的 9 个第三方 jar，全部是 compileOnly。
 // 用本地文件而不是 maven 坐标：这些模组/库不在公共 maven 上；仓库不随附 jar 本体，
 // 贡献者需自备并按下表文件名放入 libs/（见 libs/README.md）。
-//   libs/mi.jar                = Modern-Industrialization 2.5.12（MI 机器/配方/仓 API）
-//   libs/me.jar                = modern-energistics 1.0.0（MI 样板供应器、桥接仓、批量派发）
-//   libs/parallel.jar          = miparallelhatch 1.1.12（IParallelCrafterComponent）
+// 恒载核心 + 运行时必需前置：mi / me / parallel / ae2。
+//   libs/mi.jar                = Modern-Industrialization 2.5.12（MI 机器/配方/仓 API）[required]
+//   libs/me.jar                = modern-energistics 1.0.0（MI 样板供应器、桥接仓、批量派发）[required]
+//   libs/parallel.jar          = miparallelhatch 1.1.12（IParallelCrafterComponent）[required]
 //                                （旧清单里的 libs/miparallelhatch.jar 是同一文件的重复副本，已去重）
-//   libs/ae2.jar               = appliedenergistics2 19.2.19（PatternProviderLogic 等）
-//   libs/advancedae.jar        = AdvancedAE 1.6.12（AdvPatternProviderLogicHost，无条件链接）
-//   libs/mi_oversize_hatch.jar = mi_oversize_hatch 1.0.4（StackUpgradeComponent 等）
-//   libs/tesseract_api.jar     = tesseract-api 1.12.23（mixin 目标 AbstractModularCrafterComponent）
-//   libs/thunderbolt.jar       = thunderbolt 2.0.3（IBatchCraftingProvider）
+//   libs/ae2.jar               = appliedenergistics2 19.2.19（PatternProviderLogic 等）[required]
+// 仅用于编译“可选联动”代码（运行时按 neoforge.mods.toml 全部为 optional，由 ModList/插件门控）：
+//   libs/advancedae.jar        = AdvancedAE 1.6.12（AdvPatternProviderLogicHost，仅 AdvancedAeCompat* 引用）
+//   libs/mi_oversize_hatch.jar = mi_oversize_hatch 1.0.4（仅 BridgeHatchStackUpgradeMixin 引用）
+//   libs/tesseract_api.jar     = tesseract-api 1.12.23（仅 ModularCrafterTickRecipeMixin 引用）
+//   libs/thunderbolt.jar       = thunderbolt 2.0.3（仅 PatternProviderLogicBatchMixin 引用）
 //   libs/GrandPower.jar        = Grand Power 3.0.0（MI 的必需传递前置；HatchVariants 里
 //                                MIEnergyStorage 继承其 ILongEnergyStorage，javac 需要该类型）
-// compileOnly 只参与编译；运行时由游戏 mods/ 里的同名模组提供，版本要求见 neoforge.mods.toml。
+// compileOnly 只参与编译，不会打进 jar；运行时由游戏 mods/ 里的同名模组提供。
+// 运行时是否必需见 neoforge.mods.toml：只有 mi/me/parallel/ae2(+NeoForge/MC) 是 required。
 // 其余本地 jar（appflux/appliedflux、extendedae、ae2lt、ae2cs、pigmeecraft、mimsf、miviewer 等）
 // 源码无任何 import / 字节码引用，不需要参与编译，只在运行时按 optional 声明或资源软引用处理。
 // ---------------------------------------------------------------------------

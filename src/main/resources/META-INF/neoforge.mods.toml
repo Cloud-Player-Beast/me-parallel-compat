@@ -5,6 +5,10 @@
 # 依赖段使用 1.21.1 的 neoforge.mods.toml 写法：type="required"/"optional"。
 # 这里不能沿用老 Forge mods.toml 的 mandatory=true/false —— 本格式里 mandatory 会被忽略，
 # 于是 mandatory=false 的条目会被当成 required，缺模组直接拒载。
+#
+# 0.21.0 运行时口径：只有下面 required 的 6 个模组是硬前置；其余全部 optional，
+# 核心代码/恒载混入不再直接链接任何 optional 类，缺席时由 ModList 门控、独立适配类或
+# OptionalMixinPlugin 跳过。注意：libs/ 里的可选 jar 仍可用于编译可选代码（compileOnly）。
 modLoader="javafml"
 loaderVersion="[1,)"
 license="${mod_license}"
@@ -17,8 +21,7 @@ authors="${mod_authors}"
 description="${mod_description}"
 
 # ---------------------------------------------------------------------------
-# 必需前置（代码里直接链接其类，或技能/混入目标位于其中）
-# 不写 versionRange 的条目只要求模组在场，不限定版本区间。
+# 必需前置（核心始终链接；缺任一本模组无法提供主兼容或无法加载）
 # ---------------------------------------------------------------------------
 
 [[dependencies.${mod_id}]]
@@ -31,94 +34,97 @@ modId="minecraft"
 type="required"
 versionRange="${minecraft_version_range}"
 
-# Modern Industrialization：MI 机器/配方/仓 API（Hammer 已迁出，但仍大量使用 MI 类）。
+# Modern Industrialization：主兼容的机器侧基础（CrafterComponent 混入目标、桥接仓 API 等）。
 [[dependencies.${mod_id}]]
 modId="modern_industrialization"
 type="required"
 ordering="AFTER"
 
-# Modern Energistics：MI 样板供应器、桥接仓、批量派发 API，以及本模组混入的多个目标类。
+# Modern Energistics：主兼容的 ME 侧（MachineBridge / BatchDispatch / MIProviderEntity 等）。
 [[dependencies.${mod_id}]]
 modId="modernenergistics"
 type="required"
 ordering="AFTER"
 
-# miparallelhatch：并行仓接口 IParallelCrafterComponent；CrafterComponentMixin 直接链接。
+# miparallelhatch：主兼容的并行仓侧（IParallelCrafterComponent，CrafterComponentMixin 直接引用）。
 [[dependencies.${mod_id}]]
 modId="miparallelhatch"
 type="required"
 ordering="AFTER"
 
-# Applied Energistics 2：镜像供应器继承 AE2 的 PatternProviderLogic 并混入其私有样板表，
-# 同时是全部 AE2 系前置的底座。
+# Applied Energistics 2：ME 本身的必需底座；本模组的恒载核心混入 PatternProviderLogicAccessor
+# 与可选批量混入都混入 AE2 的 PatternProviderLogic，镜像/供应器注册也直接使用 AE2 API。
 [[dependencies.${mod_id}]]
 modId="ae2"
 type="required"
 ordering="AFTER"
 versionRange="[19.2.17,20)"
 
-# mi_oversize_hatch：BridgeHatchEntityMixin 直接实现 IStackSizeMultiplierUpgradable，
-# 并注册 StackUpgradeComponent / StackUpgradeSlotPanel。
-[[dependencies.${mod_id}]]
-modId="mi_oversize_hatch"
-type="required"
-ordering="AFTER"
+# ---------------------------------------------------------------------------
+# 可选前置（缺失时核心必须仍能加载并保留 ME x miparallelhatch 主兼容）
+# ---------------------------------------------------------------------------
 
-# AdvancedAE：绑定工具、镜像同步与上游适配直接引用 AdvPatternProviderLogicHost
-# （instanceof + 重载 + record 实现），没有反射回退，缺失时无法安全链接。
+# AdvancedAE：仅启用“AdvancedAE 样板供应器作为镜像上游”这一分支。
+# 核心镜像/绑定工具已移除对 AdvPatternProviderLogicHost 的直接引用，改由
+# AdvancedAeCompat / AdvancedAeMirrorTarget 隔离并只在 ModList.isLoaded("advanced_ae") 时调用；
+# 缺席时 AE2 原生上游功能照常，不加载任何链接 AdvancedAE 的类。
 [[dependencies.${mod_id}]]
 modId="advanced_ae"
-type="required"
+type="optional"
 ordering="AFTER"
 
-# Tesseract API：ModularCrafterTickRecipeMixin 以 AbstractModularCrafterComponent 为混入目标
-# 并 @Overwrite tickRecipe；mixin 配置 required=true，缺失时混入失败。
+# mi_oversize_hatch：仅启用 ME 桥接仓/变体的物品堆叠升级组件与面板。
+# 对应混入 BridgeHatchStackUpgradeMixin 由 OptionalMixinPlugin.shouldApplyMixin 按在场与否应用；
+# 缺席时核心 BridgeHatchEntityMixin（仓档位容量/类型）仍恒载生效。
+[[dependencies.${mod_id}]]
+modId="mi_oversize_hatch"
+type="optional"
+ordering="AFTER"
+
+# Tesseract API：仅启用 ModularCrafterTickRecipeMixin（Tesseract 1.12.23 的 tickRecipe 等价重写，
+# 恢复 ME ModularCrafterMixin 的注入点）。缺席时 OptionalMixinPlugin 跳过该混入，核心并行修补不变。
 [[dependencies.${mod_id}]]
 modId="tesseract_api"
-type="required"
+type="optional"
 ordering="AFTER"
 
-# Thunderbolt：PatternProviderLogicBatchMixin 无条件把 IBatchCraftingProvider 织入
-# AE2 的 PatternProviderLogic，缺失时目标类无法链接。
+# Thunderbolt：仅启用 PatternProviderLogicBatchMixin（IBatchCraftingProvider 批量投料接口实现）。
+# 容量/推送算法本体在恒载且无可选引用的 BatchPushCore；接口混入缺席时跳过，AE2 类不 implements 该接口。
 [[dependencies.${mod_id}]]
 modId="thunderbolt"
-type="required"
+type="optional"
 ordering="AFTER"
 
-# ---------------------------------------------------------------------------
-# 可选前置（缺席不影响本模组加载；以下 optional 均只做动态查询或资源级软引用）
-# ---------------------------------------------------------------------------
-
-# AppliedFlux（modId 为 appflux，不是 appliedflux）：其电网感应卡等升级卡由
-# MirrorProviders 在 common setup 后遍历 AE2 Upgrades 表动态照抄，不引用它的类。
+# AppliedFlux（真实 modId 为 appflux）：电网感应卡等升级卡经 AE2 Upgrades 表动态照抄到镜像件。
+# 代码不引用其类；缺席仅少这些可装升级卡。
 [[dependencies.${mod_id}]]
 modId="appflux"
 type="optional"
 ordering="AFTER"
 
-# ExtendedAE：只把 extendedae:ex_pattern_provider 当作字符串 id 查询升级卡；
-# 其样板供应器作为上游时走 AE2 的 PatternProviderLogicHost 接口。
+# ExtendedAE：其样板供应器可作为镜像上游（走 AE2 PatternProviderLogicHost）；
+# extendedae:ex_pattern_provider 仅作为升级卡查询的字符串 id。缺席仅少一个上游/升级卡来源。
 [[dependencies.${mod_id}]]
 modId="extendedae"
 type="optional"
 ordering="AFTER"
 
-# AE2LT：Thunderbolt 批量投料接口的消费方；本模组只提供 IBatchCraftingProvider 实现，
-# 不直接引用 ae2lt 的类，缺席时批量接口无人调用，其余功能照常。
+# AE2LT：Thunderbolt 批量投料接口的消费方；本模组不引用其类。
+# 需与 thunderbolt 同时在场的真实环境才会消费本模组提供的批量接口；缺席不影响核心。
 [[dependencies.${mod_id}]]
 modId="ae2lt"
 type="optional"
 ordering="AFTER"
 
-# AE2 Crystal Science：仅资源级软引用 —— simple_mi_provider_menu.json 的背景贴图
-# 与 simple_mi_pattern_provider 配方原料取自 ae2cs；缺席时仅缺贴图/配方。
+# AE2 Crystal Science：仅资源级软引用 —— simple_mi_provider_menu.json 的背景贴图/翻译键
+# 与 simple_mi_pattern_provider 配方原料取自 ae2cs；无类链接，缺席仅缺贴图/配方。
 [[dependencies.${mod_id}]]
 modId="ae2cs"
 type="optional"
 ordering="AFTER"
 
 # Pigmee Craft：仅资源级软引用 —— pigmee_mi_provider_menu.json 的背景贴图
-# 与 pigmee_mi_pattern_provider 配方原料取自 pigmeecraft；缺席时仅缺贴图/配方。
+# 与 pigmee_mi_pattern_provider 配方原料取自 pigmeecraft；无类链接，缺席仅缺贴图/配方。
 [[dependencies.${mod_id}]]
 modId="pigmeecraft"
 type="optional"
@@ -126,6 +132,7 @@ ordering="AFTER"
 
 # ---------------------------------------------------------------------------
 # 混入配置（NeoForge 通过这一段加载同 jar 内的 mixins.json）。
+# plugin 按可选模组在场与否决定三条可选混入是否应用；required=true 仍然成立。
 # ---------------------------------------------------------------------------
 [[mixins]]
 config="me-parallel-compat.mixins.json"

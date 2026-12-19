@@ -7,23 +7,22 @@ import appeng.menu.locator.MenuLocators;
 import appeng.parts.AEBasePart;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.pedroksl.advanced_ae.common.logic.AdvPatternProviderLogicHost;
 
 /**
- * 镜像同步所需的“宿主能力”抽象。
+ * 镜像同步所需的“上游宿主能力”抽象。
  *
- * <p>AE2 原生样板供应器和 AdvancedAE 的样板供应器**不共享同一个宿主接口**：
- * <ul>
- *   <li>{@link PatternProviderLogicHost} + {@code PatternProviderLogic}（AE2 / ExtendedAE / modern-energistics 各档）</li>
- *   <li>{@link AdvPatternProviderLogicHost} + {@code AdvPatternProviderLogic}（AdvancedAE）</li>
- * </ul>
- * 两套都有 {@code getAvailablePatterns()/getPriority()/setPriority()/getConfigManager()/updatePatterns()/saveChanges()}
- * 和 {@code openMenu(Player, MenuHostLocator)}，但类型互不相干。镜像逻辑只依赖这些操作，所以抽成这一层。
+ * <p>核心始终支持 AE2 系样板供应器（AE2 / ExtendedAE / ME 等走
+ * {@link PatternProviderLogicHost} 与 {@code PatternProviderLogic}）。
+ *
+ * <p>AdvancedAE 的 {@code AdvPatternProviderLogicHost} 是可选上游：其适配器
+ * {@link AdvancedAeMirrorTarget} 与入口 {@link AdvancedAeCompat} 独立成类，不带进本接口的
+ * 字节码；仅当 {@code advanced_ae} 已加载时由 {@link MirrorSync} / {@link MirrorBindingToolItem}
+ * 门控调用。因此 {@code advanced_ae} 缺席时本类、AE2 原生上游与镜像主体均不受影响。
  *
  * <p>注意这里只暴露“可用样板列表”，**不暴露样板库存**：镜像件不保存任何样板物品，
  * 样板是每次现从上游借的（见 {@link MirrorLogic}）。
  */
-public sealed interface MirrorTarget permits MirrorTarget.Ae2Host, MirrorTarget.AdvHost {
+public interface MirrorTarget {
 
     BlockEntity blockEntity();
 
@@ -53,10 +52,6 @@ public sealed interface MirrorTarget permits MirrorTarget.Ae2Host, MirrorTarget.
         return new Ae2Host(host);
     }
 
-    static MirrorTarget of(AdvPatternProviderLogicHost host) {
-        return new AdvHost(host);
-    }
-
     /** 上游的菜单入口：部件走 {@code forPart}，方块实体走 {@code forBlockEntity}。 */
     static MenuHostLocator locatorOf(Object host, BlockEntity blockEntity) {
         if (host instanceof AEBasePart part) {
@@ -66,49 +61,6 @@ public sealed interface MirrorTarget permits MirrorTarget.Ae2Host, MirrorTarget.
     }
 
     record Ae2Host(PatternProviderLogicHost host) implements MirrorTarget {
-
-        @Override
-        public BlockEntity blockEntity() {
-            return host.getBlockEntity();
-        }
-
-        @Override
-        public java.util.List<appeng.api.crafting.IPatternDetails> availablePatterns() {
-            return host.getLogic().getAvailablePatterns();
-        }
-
-        @Override
-        public IConfigManager config() {
-            return host.getLogic().getConfigManager();
-        }
-
-        @Override
-        public int priority() {
-            return host.getPriority();
-        }
-
-        @Override
-        public void setPriority(int value) {
-            host.setPriority(value);
-        }
-
-        @Override
-        public void refreshPatterns() {
-            host.getLogic().updatePatterns();
-        }
-
-        @Override
-        public void persist() {
-            host.saveChanges();
-        }
-
-        @Override
-        public void openMenu(Player player) {
-            host.openMenu(player, MirrorTarget.locatorOf(host, host.getBlockEntity()));
-        }
-    }
-
-    record AdvHost(AdvPatternProviderLogicHost host) implements MirrorTarget {
 
         @Override
         public BlockEntity blockEntity() {

@@ -6,13 +6,13 @@ import appeng.api.parts.IPartHost;
 import appeng.api.util.IConfigManager;
 import appeng.helpers.patternprovider.PatternProviderLogicHost;
 import com.compat.meparallel.MeParallelCompat;
+import com.compat.meparallel.compat.OptionalMods;
 import java.util.Objects;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.pedroksl.advanced_ae.common.logic.AdvPatternProviderLogicHost;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
  * 这样面板没有样板槽、拆机没有样板可掉、玩家手里永远拿不到样板物品 —— 早先“复制样板副本”的做法
  * 会被玩家从面板里取出来（处理样板白送一份，还会退化成空白样板），已被彻底移除。
  *
- * <p>这里仍然周期同步优先级与配置项（阻断模式 / 终端可见性 / 配方锁…），因为这些不是“按需读取”的。
+ * <p>这里仍然周期同步配置项（阻断模式 / 终端可见性 / 配方锁…），因为这些不是“按需读取”的。
  */
 public final class MirrorSync {
 
@@ -216,6 +216,9 @@ public final class MirrorSync {
 
     /**
      * 把“可能是上游”的对象转成 {@link MirrorTarget}；镜像件本身不允许当上游（拒绝链式镜像）。
+     *
+     * <p>AE2 系宿主走恒载路径；AdvancedAE 是可选联动，只有 {@code advanced_ae} 已加载时才调用
+     * {@link AdvancedAeCompat}（保证缺席时不会加载链接 AdvancedAE 类型的辅助类）。
      */
     @Nullable
     private static MirrorTarget asMirrorTarget(@Nullable Object candidate) {
@@ -225,8 +228,11 @@ public final class MirrorSync {
         if (candidate instanceof PatternProviderLogicHost ae2Host) {
             return MirrorTarget.of(ae2Host);
         }
-        if (candidate instanceof AdvPatternProviderLogicHost advHost) {
-            return MirrorTarget.of(advHost);
+        if (OptionalMods.isLoaded(OptionalMods.ADVANCED_AE)) {
+            MirrorTarget advanced = AdvancedAeCompat.wrapIfAdvanced(candidate);
+            if (advanced != null) {
+                return advanced;
+            }
         }
         return null;
     }
