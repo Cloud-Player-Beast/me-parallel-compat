@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "me_parallel_compat:block/simple_mi_provider/base",
+    "down": "me_parallel_compat:block/simple_mi_provider/alternate",
+    "east": "me_parallel_compat:block/simple_mi_provider/alternate_arrow",
+    "north": "me_parallel_compat:block/simple_mi_provider/alternate_arrow",
+    "south": "me_parallel_compat:block/simple_mi_provider/alternate_arrow",
+    "west": "me_parallel_compat:block/simple_mi_provider/alternate_arrow",
+    "up": "me_parallel_compat:block/simple_mi_provider/alternate_front"
+  }
+}

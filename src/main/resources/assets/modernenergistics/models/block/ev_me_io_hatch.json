@@ -1,0 +1,9 @@
+{
+  "loader": "modern_industrialization:machine",
+  "casing": "modernenergistics:ev_me_io_hatch_base",
+  "default_overlays": {
+    "side": "modernenergistics:block/ev_me_io_hatch_inner",
+    "top": "modernenergistics:block/ev_me_io_hatch_inner",
+    "bottom": "modernenergistics:block/ev_me_io_hatch_inner"
+  }
+}

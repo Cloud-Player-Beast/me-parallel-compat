@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "modernenergistics:mirror_mi_pattern_provider",
+    "modernenergistics:ev_me_io_hatch",
+    "modernenergistics:superconductor_me_io_hatch"
+  ]
+}

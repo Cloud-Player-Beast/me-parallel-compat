@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "modernenergistics:item/mirror_mi_binding_tool"
+  }
+}

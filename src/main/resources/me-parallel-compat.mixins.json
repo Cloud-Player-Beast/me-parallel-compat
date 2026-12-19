@@ -1,0 +1,1 @@
+{"required":true,"minVersion":"0.8.5","package":"com.compat.meparallel.mixin","compatibilityLevel":"JAVA_21","mixins":["BridgeHatchEntityMixin","CrafterComponentMixin","ModularCrafterTickRecipeMixin","PatternProviderLogicAccessor","PatternProviderLogicBatchMixin"],"client":[],"injectors":{"defaultRequire":1}}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "modernenergistics:mi_pattern_provider"
+    },
+    {
+      "item": "pigmeecraft:pigmee_pattern_provider"
+    },
+    {
+      "item": "modern_industrialization:digital_circuit"
+    }
+  ],
+  "result": {
+    "id": "modernenergistics:pigmee_mi_pattern_provider",
+    "count": 1
+  }
+}

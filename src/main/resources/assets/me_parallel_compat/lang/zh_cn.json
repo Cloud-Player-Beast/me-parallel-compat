@@ -1,0 +1,23 @@
+{
+  "block.modernenergistics.mirror_mi_pattern_provider": "镜像 MI 样板供应器",
+  "item.modernenergistics.mirror_mi_binding_tool": "镜像样板绑定工具",
+  "item.modernenergistics.mirror_mi_binding_tool.tip.select": "右键一个样板供应器：把它设为上游（潜行右键交还给方块，用于切换配方锁）",
+  "item.modernenergistics.mirror_mi_binding_tool.tip.bind": "右键镜像 MI 样板供应器：绑定到上游；之后右键镜像件打开的就是上游界面",
+  "item.modernenergistics.mirror_mi_binding_tool.tip.unbind": "潜行 + 右键镜像件：解绑（镜像来的样板同时清空）",
+  "item.modernenergistics.mirror_mi_binding_tool.unset": "尚未选择上游",
+  "item.modernenergistics.mirror_mi_binding_tool.selected": "已选上游：",
+  "message.me_parallel_compat.mirror.selected": "已把 (%s, %s, %s) 设为上游",
+  "message.me_parallel_compat.mirror.bound": "绑定成功：样板、设置都跟随上游，右键镜像件即打开上游界面",
+  "message.me_parallel_compat.mirror.bound_pending": "绑定成功：上游区块尚未加载，之后会自动同步",
+  "message.me_parallel_compat.mirror.unbound": "已解绑，镜像来的样板已清空",
+  "message.me_parallel_compat.mirror.not_bound": "该镜像件尚未绑定上游",
+  "message.me_parallel_compat.mirror.no_target": "上游不可用：先用绑定工具右键一个样板供应器选中它，再右键这里绑定",
+  "message.me_parallel_compat.mirror.no_selection": "请先选上游：用绑定工具右键一个样板供应器",
+  "message.me_parallel_compat.mirror.bound_to": "已绑定到 (%s, %s, %s)",
+  "message.me_parallel_compat.mirror.selection_cleared": "已清除上游选择",
+  "message.me_parallel_compat.mirror.pos": "(%s, %s, %s)",
+  "block.modernenergistics.simple_mi_pattern_provider": "初级 MI 样板供应器",
+  "block.modernenergistics.pigmee_mi_pattern_provider": "猪咪 MI 样板供应器",
+  "block.modernenergistics.ev_me_io_hatch": "超高压 ME 输入/输出仓",
+  "block.modernenergistics.superconductor_me_io_hatch": "超导压 ME 输入/输出仓"
+}

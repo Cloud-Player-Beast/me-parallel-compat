@@ -1,0 +1,33 @@
+# Gradle / build output
+.gradle/
+build/
+out/
+
+# Local dev runs, caches and manual backups
+run/
+runs/
+backup/
+*.log
+logs/
+crash-reports/
+
+# Third-party dependency jars: never committed, contributors place their own copies here
+libs/*.jar
+
+# IDE / editor noise
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+*.swp
+*~
+
+# OS noise
+.DS_Store
+Thumbs.db
+Desktop.ini

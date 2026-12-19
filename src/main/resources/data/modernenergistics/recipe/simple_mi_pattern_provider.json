@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "modernenergistics:mi_pattern_provider"
+    },
+    {
+      "item": "ae2cs:simple_pattern_provider"
+    },
+    {
+      "item": "modern_industrialization:analog_circuit"
+    }
+  ],
+  "result": {
+    "id": "modernenergistics:simple_mi_pattern_provider",
+    "count": 1
+  }
+}

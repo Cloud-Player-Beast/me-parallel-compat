@@ -1,0 +1,42 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = "me-parallel-compat"
+
+// ---------------------------------------------------------------------------
+// settings 层的仓库也要一起改。
+// moddev 的 RepositoriesPlugin 会往 settings 的 dependencyResolutionManagement
+// 或 project repositories 里加 maven.neoforged.net 的仓库，两处都要覆盖，
+// 否则还会有请求打到被 SSL 阻断的官方地址。
+// 直接替换域名：maven.neoforged.net -> neoforged.forgecdn.net（实测可访问）。
+// ---------------------------------------------------------------------------
+def rewriteNeoForged = { repos ->
+    repos.configureEach { repo ->
+        if (repo instanceof MavenArtifactRepository) {
+            def old = repo.url.toString()
+            if (old.contains('maven.neoforged.net')) {
+                repo.url = old.replace('maven.neoforged.net', 'neoforged.forgecdn.net')
+            }
+        }
+    }
+}
+
+pluginManagement.repositories.with(rewriteNeoForged)
+
+dependencyResolutionManagement {
+    repositories {
+        maven {
+            name = 'NeoForged CDN (mirror)'
+            url = 'https://neoforged.forgecdn.net/releases'
+        }
+        mavenCentral()
+    }
+    repositories.with(rewriteNeoForged)
+}

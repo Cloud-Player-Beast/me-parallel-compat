@@ -1,0 +1,23 @@
+{
+  "block.modernenergistics.mirror_mi_pattern_provider": "Mirror MI Pattern Provider",
+  "item.modernenergistics.mirror_mi_binding_tool": "Mirror Pattern Binding Tool",
+  "item.modernenergistics.mirror_mi_binding_tool.tip.select": "Right-click a pattern provider to select it as the master (sneak + right-click is passed through to the block)",
+  "item.modernenergistics.mirror_mi_binding_tool.tip.bind": "Right-click the Mirror MI Pattern Provider to bind it; afterwards right-clicking the mirror opens the master's UI",
+  "item.modernenergistics.mirror_mi_binding_tool.tip.unbind": "Sneak + right-click the mirror to unbind (mirrored patterns are cleared)",
+  "item.modernenergistics.mirror_mi_binding_tool.unset": "No master selected",
+  "item.modernenergistics.mirror_mi_binding_tool.selected": "Selected master:",
+  "message.me_parallel_compat.mirror.selected": "Master selected at %s, %s, %s",
+  "message.me_parallel_compat.mirror.bound": "Bound. Patterns and settings follow the master; right-click the mirror to open the master's UI.",
+  "message.me_parallel_compat.mirror.bound_pending": "Bound. The master's chunk is not loaded yet; it will sync automatically.",
+  "message.me_parallel_compat.mirror.unbound": "Unbound. Mirrored patterns were cleared.",
+  "message.me_parallel_compat.mirror.not_bound": "This mirror has no master yet.",
+  "message.me_parallel_compat.mirror.no_target": "Master unavailable: select a pattern provider with the binding tool, then right-click here to bind.",
+  "message.me_parallel_compat.mirror.no_selection": "Select a master first: right-click a pattern provider with the binding tool.",
+  "message.me_parallel_compat.mirror.bound_to": "Bound to %s, %s, %s",
+  "message.me_parallel_compat.mirror.selection_cleared": "Master selection cleared.",
+  "message.me_parallel_compat.mirror.pos": "(%s, %s, %s)",
+  "block.modernenergistics.simple_mi_pattern_provider": "Simple MI Pattern Provider",
+  "block.modernenergistics.pigmee_mi_pattern_provider": "Pigmee MI Pattern Provider",
+  "block.modernenergistics.ev_me_io_hatch": "EV ME I/O Hatch",
+  "block.modernenergistics.superconductor_me_io_hatch": "Superconductor ME I/O Hatch"
+}

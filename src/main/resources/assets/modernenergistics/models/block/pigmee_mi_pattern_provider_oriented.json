@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "me_parallel_compat:block/pigmee_mi_provider",
+    "down": "me_parallel_compat:block/pigmee_mi_provider_back",
+    "up": "me_parallel_compat:block/pigmee_mi_provider_front",
+    "north": "me_parallel_compat:block/pigmee_mi_provider_side",
+    "south": "me_parallel_compat:block/pigmee_mi_provider_side",
+    "east": "me_parallel_compat:block/pigmee_mi_provider_side",
+    "west": "me_parallel_compat:block/pigmee_mi_provider_side"
+  }
+}

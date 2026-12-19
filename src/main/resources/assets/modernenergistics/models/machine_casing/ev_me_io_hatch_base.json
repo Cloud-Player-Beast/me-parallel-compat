@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "modernenergistics:block/ev_me_io_hatch"
+  }
+}

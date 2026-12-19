@@ -1,0 +1,147 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.144'
+    id 'idea'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// ---------------------------------------------------------------------------
+// 仓库：maven.neoforged.net 在国内被 SSL 阻断（DNS 能解析、TLS 握手失败），
+// 换用 NeoForged 官方 CDN 镜像 neoforged.forgecdn.net（实测可访问，走 AWS CloudFront）。
+//
+// 注意：只在这里加 repositories 是不够的。moddev 插件自己通过
+// net.neoforged.moddevgradle.internal.RepositoriesPlugin 硬编码注册了两个仓库：
+//     'NeoForged Releases' -> https://maven.neoforged.net/releases/
+//     'mojangMetaMaven'    -> https://maven.neoforged.net/mojang-meta/
+// createMinecraftArtifacts 用这两个仓库解析 neoform-runtime 等依赖，
+// 所以下面用 repositories.configureEach 把它们的 URL 就地改指向镜像。
+// ---------------------------------------------------------------------------
+repositories {
+    maven {
+        name = 'NeoForged CDN (mirror)'
+        url = 'https://neoforged.forgecdn.net/releases'
+    }
+    mavenCentral()
+}
+
+// 把 moddev 注册的官方仓库改成镜像地址。
+// 按 URL 匹配而不是按仓库名：RepositoriesPlugin 里的 'NeoForged Releases'、
+// 'mojangMetaMaven'、'mojangMaven' 三个仓库名不一定和这里看到的一致，
+// 但 URL 一定是 maven.neoforged.net 下的，直接整体替换域名最稳。
+// 已保存的缓存路径不受影响，缓存在 ~/.gradle/caches/modules-2 里按 group/artifact 组织。
+repositories.configureEach { repo ->
+    if (repo instanceof MavenArtifactRepository) {
+        def old = repo.url.toString()
+        if (old.contains('maven.neoforged.net')) {
+            repo.url = old.replace('maven.neoforged.net', 'neoforged.forgecdn.net')
+            logger.lifecycle("[repo] ${repo.name}: $old -> ${repo.url}")
+        }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        data {
+            data()
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+// runData 输出挂进资源源集，随 jar 打包（勿手动改 generated 文件）。
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+// ---------------------------------------------------------------------------
+// 编译期依赖：仅列编译真实需要的 9 个第三方 jar，全部是 compileOnly。
+// 用本地文件而不是 maven 坐标：这些模组/库不在公共 maven 上；仓库不随附 jar 本体，
+// 贡献者需自备并按下表文件名放入 libs/（见 libs/README.md）。
+//   libs/mi.jar                = Modern-Industrialization 2.5.12（MI 机器/配方/仓 API）
+//   libs/me.jar                = modern-energistics 1.0.0（MI 样板供应器、桥接仓、批量派发）
+//   libs/parallel.jar          = miparallelhatch 1.1.12（IParallelCrafterComponent）
+//                                （旧清单里的 libs/miparallelhatch.jar 是同一文件的重复副本，已去重）
+//   libs/ae2.jar               = appliedenergistics2 19.2.19（PatternProviderLogic 等）
+//   libs/advancedae.jar        = AdvancedAE 1.6.12（AdvPatternProviderLogicHost，无条件链接）
+//   libs/mi_oversize_hatch.jar = mi_oversize_hatch 1.0.4（StackUpgradeComponent 等）
+//   libs/tesseract_api.jar     = tesseract-api 1.12.23（mixin 目标 AbstractModularCrafterComponent）
+//   libs/thunderbolt.jar       = thunderbolt 2.0.3（IBatchCraftingProvider）
+//   libs/GrandPower.jar        = Grand Power 3.0.0（MI 的必需传递前置；HatchVariants 里
+//                                MIEnergyStorage 继承其 ILongEnergyStorage，javac 需要该类型）
+// compileOnly 只参与编译；运行时由游戏 mods/ 里的同名模组提供，版本要求见 neoforge.mods.toml。
+// 其余本地 jar（appflux/appliedflux、extendedae、ae2lt、ae2cs、pigmeecraft、mimsf、miviewer 等）
+// 源码无任何 import / 字节码引用，不需要参与编译，只在运行时按 optional 声明或资源软引用处理。
+// ---------------------------------------------------------------------------
+dependencies {
+    compileOnly files(
+            'libs/mi.jar',
+            'libs/me.jar',
+            'libs/parallel.jar',
+            'libs/ae2.jar',
+            'libs/advancedae.jar',
+            'libs/mi_oversize_hatch.jar',
+            'libs/tesseract_api.jar',
+            'libs/thunderbolt.jar',
+            'libs/GrandPower.jar'
+    )
+}
+
+// mixin 注解处理器：NeoForge 21.x 用 official mappings，理论上不需要 refmap，
+// 但缺 AP 时 @Mixin 的编译期校验会缺失，加上更保险。
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+// 只在 neoforge.mods.toml 上做占位符展开，其它资源文件原样复制。
+// 注意：expand 底层是 Groovy 模板引擎，会把它看到的任何“美元号+花括号”片段
+// 当作表达式求值——资源文件里出现非占位符的该类写法会让构建以模板解析失败报错。
+processResources {
+    // 参与展开的属性全部声明成输入：否则只改 gradle.properties（例如升 mod_version）时
+    // 这个任务会被判成 UP-TO-DATE，jar 里留的还是旧版本号（0.3.2 首次构建就踩了这个坑）。
+    inputs.properties(
+            'mod_id'                 : mod_id,
+            'mod_version'            : mod_version,
+            'mod_name'               : mod_name,
+            'mod_authors'            : mod_authors,
+            'mod_license'            : mod_license,
+            'mod_description'        : mod_description,
+            'neo_version_range'      : neo_version_range,
+            'minecraft_version_range': minecraft_version_range
+    )
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand project.properties
+    }
+}
+
+jar {
+    manifest {
+        attributes([
+                "Specification-Title"     : mod_id,
+                "Specification-Vendor"    : mod_authors,
+                "Specification-Version"   : "1",
+                "Implementation-Title"    : project.name,
+                "Implementation-Version"  : project.jar.archiveVersion,
+                "Implementation-Vendor"   : mod_authors,
+                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+}
