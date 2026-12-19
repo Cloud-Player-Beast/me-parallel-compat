@@ -93,10 +93,10 @@
 
 ### 1.6 NeoForge Hammer 已迁出（0.20.0）
 
-原内置的 **NeoForge Hammer**（MI 锻锤 `forge_hammer` 的 GUI 版，源自 **Statech Industry2**（stcm 1.0.7）的移植）已于 **0.20.0 整体迁出**到独立模组，不再属于本项目的功能：
+原内置的 **NeoForge Hammer**（MI 锻锤 `forge_hammer` 的 GUI 版）是 **StaTech Industry 2** 的配套模组 **StaTech Companion Mod**（`stcm` 1.0.7，作者 TheStaticVoid，元数据署名 `staitc`）中同名实现的独立移植（旧稿/需求中的“Statech Industry2”为笔误，实指 StaTech Industry 2）。该实现已于 **0.20.0 整体迁出**为独立模组 `neoforge_hammer`（有独立源码仓库与 Release），不再属于本项目的功能：
 
 - 0.20.0 的 jar **不包含** `com.compat.meparallel.hammer` 任何类，不注册 Hammer 方块/物品/方块实体/菜单/创造栏/网络负载，也不再含其模型、方块状态、贴图、配方、战利品表、语言键与标签项。
-- 升级提示：0.19.5 及更早版本的世界里若已放置 `me_parallel_compat:neoforge_hammer` 方块或持有其物品，直接替换为 0.20.0 前请先回收/打掉；新 jar 不识别旧 Hammer 方块/物品（可能表现为未知方块/物品而丢失）。若需要继续使用 Hammer，请安装后续独立发布的 Hammer 模组，本项目不再提供该内容。
+- 升级提示：0.19.5 及更早版本的世界里若已放置 `me_parallel_compat:neoforge_hammer` 方块或持有其物品，直接替换为 0.20.0 前请先回收/打掉；新 jar 不识别旧 Hammer 方块/物品（可能表现为未知方块/物品而丢失）。若需要继续使用 Hammer，请安装独立模组 `neoforge_hammer` 0.1.0（新 ID `neoforge_hammer:neoforge_hammer`，无旧 ID 别名、不自动迁移，旧锤子需重新获取）；`neoforge_hammer` 不可与仍含 Hammer 的旧版 `me_parallel_compat`（0.19.5 及更早）同装，本 0.20.0 已移除 Hammer，可与该独立模组同装。
 
 ---
 
@@ -226,8 +226,8 @@ resources/
 
 ## 5. 验证边界（务必阅读）
 
-- **0.20.0 的验证仅限**：源码静态审计、`gradlew build` 编译构建、新 jar 的 ZIP 完整性/哈希、嵌入式 `neoforge.mods.toml` 与 `MANIFEST.MF` 解析、以及 `javap` 字节码核对关键注册仍在且不再含 Hammer。
-- **未进行**：未启动真实 Minecraft 客户端或服务端，未进入世界/服务器实测；并行补偿、批量投料、镜像绑定/解绑/上游界面、Simple 与 Pigmee 面板、EV/超导压仓的容量与 GUI、堆叠升级等**所有游戏内功能均未做本次实机验证**。既没有做「缺席任一前置或可选模组」的真实运行测试，也没有做旧存档升级测试。
+- **0.20.0 已验证**：源码静态审计、`gradlew build` 编译构建、新 jar 的 ZIP 完整性/哈希、嵌入式 `neoforge.mods.toml` 与 `MANIFEST.MF` 解析、`javap` 字节码核对关键注册仍在且不再含 Hammer；另有一次整包离线 NeoForge 专用服务端运行到达 `loaded`（`me_parallel_compat` 0.19.5→0.20.0、独立 `neoforge_hammer` 0.1.0 同时加载）。
+- **未进行**：未做玩家手动实机验收——并行补偿、批量投料、镜像绑定/解绑/上游界面、Simple 与 Pigmee 面板、EV/超导压仓的容量与 GUI、堆叠升级等游戏内功能与界面观感仍待人工确认；未做「缺席任一前置或可选模组」的运行测试，也未做旧存档升级实机测试（离线测试世界的旧 `me_parallel_compat:neoforge_hammer` 残留只会表现为未知注册项，属预期的破坏性迁移边界）。
 - 文中关于「缺席可选模组时其余功能照常」「面板缺背景贴图/配方失效」的表述是依据源码与资源的静态推断，不等于运行验证结论。升级 Tesseract API / ME / AE2 / MI 后，混入目标与 ABI 都可能变化，需要重新验证。
 - 0.19.5 及更早版本的历史运行记录不代表 0.20.0 的结果；本版没有沿用旧版本的测试声明。
 
@@ -239,4 +239,4 @@ resources/
 - **许可**：**All Rights Reserved（保留所有权利）**。
   - 本仓库公开源码仅用于构建审阅、协作与问题定位，**不构成**对再分发、上传、商业发布或创作衍生分发物的许可；未获作者明确许可，请勿将源码或构建产物重新发布到其它站点、整合包仓库或分发渠道。
   - 第三方模组（Modern Industrialization、Modern Energistics、Applied Energistics 2、AdvancedAE、Tesseract API、Thunderbolt、miparallelhatch、mi_oversize_hatch、AppliedFlux、ExtendedAE、AE2LT、AE2 Crystal Science、Pigmee Craft 等）的类、贴图、名称及 jar 归各自作者所有，本项目不包含也不授予其任何权利；构建时需自行从各自官方渠道获取。
-  - 原 NeoForge Hammer 的移植来源为 Statech Industry2（stcm）的移植口径，其相关权利归原属作者；该部分已自本项目迁出。
+  - 原 NeoForge Hammer 来源于整合包 StaTech Industry 2 的配套模组 StaTech Companion Mod（`stcm` 1.0.7，作者 TheStaticVoid，元数据署名 `staitc`）的独立移植（旧稿“Statech”为笔误，实指 StaTech）；其相关权利归原属作者，该部分已自本项目迁出至独立模组 `neoforge_hammer`。
